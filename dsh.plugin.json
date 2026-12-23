@@ -1,0 +1,16 @@
+{
+  "id": "@dong-victor/dsh-puml",
+  "version": "0.1.0",
+  "main": "./lib/index.js",
+  "description": "DSH PlantUML 预览插件：在原生右侧栏中预览与编辑 .puml / .plantuml / .pu 图表",
+  "engines": {
+    "dsh": ">=0.3.0-rc.1 <0.4.0"
+  },
+  "contributes": {
+    "tools": [],
+    "skills": []
+  },
+  "client": {
+    "main": "./lib/client.js"
+  }
+}

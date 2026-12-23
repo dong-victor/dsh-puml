@@ -1,0 +1,4 @@
+# dsh-puml bundle patch: inserts the standalone plugin row into the profile roster.
+- insert:
+    - id: dsh-puml
+      name: '@dong-victor/dsh-puml'
