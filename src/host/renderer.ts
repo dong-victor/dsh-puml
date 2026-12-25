@@ -70,7 +70,10 @@ function injectThemeIfNeeded(source: string, theme?: string): string {
 }
 
 function parseErrorLine(stderr: string): number | undefined {
-  const m = stderr.match(/Error line (\d+)/i) ?? stderr.match(/line[:\s]+(\d+)/i)
+  const m = stderr.match(/Error line (\d+)/i)
+    ?? stderr.match(/^ERROR\r?\n(\d+)\b/m)
+    ?? stderr.match(/\[From string \(line (\d+)\)\]/i)
+    ?? stderr.match(/line[:\s]+(\d+)/i)
   if (!m) return undefined
   const num = Number(m[1])
   return Number.isFinite(num) && num > 0 ? num : undefined

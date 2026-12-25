@@ -55,6 +55,28 @@ const THEMES = [
 
 const DARK_THEMES = new Set(['cyborg-outline', 'blueprint', 'reddress-darkblue', 'crt-amber'])
 
+function isDarkHexColor(hex: string): boolean {
+  const clean = hex.replace('#', '')
+  const full = clean.length === 3
+    ? clean.split('').map(c => c + c).join('')
+    : clean.slice(0, 6)
+  if (full.length !== 6) return false
+  const r = Number.parseInt(full.slice(0, 2), 16)
+  const g = Number.parseInt(full.slice(2, 4), 16)
+  const b = Number.parseInt(full.slice(4, 6), 16)
+  if ([r, g, b].some(Number.isNaN)) return false
+  // Relative luminance in 0..255
+  return (0.299 * r + 0.587 * g + 0.114 * b) < 128
+}
+
+function hasDarkSvgBackground(svgText: string): boolean {
+  const styleMatch = svgText.match(/<svg[^>]*\bstyle=["'][^"']*background\s*:\s*(#[0-9a-fA-F]{3,8})/i)
+  if (styleMatch) return isDarkHexColor(styleMatch[1])
+  const rectMatch = svgText.match(/<g>\s*<rect\b[^>]*\bfill=["'](#[0-9a-fA-F]{3,8})["']/i)
+  if (rectMatch) return isDarkHexColor(rectMatch[1])
+  return false
+}
+
 function parseSvgDimensions(svgText: string): { width: number; height: number } | null {
   const vbMatch = svgText.match(/viewBox=["']\s*[\d.-]+\s+[\d.-]+\s+([\d.]+)\s+([\d.]+)\s*["']/i)
   if (vbMatch) {
@@ -522,7 +544,11 @@ export function PumlView({ sessionId = '', path = '' }: PumlViewProps) {
               >
                 <div
                   className="dshpuml-paper"
-                  data-invert={DARK_THEMES.has(theme) ? 'false' : 'true'}
+                  data-invert={
+                    !error && !DARK_THEMES.has(theme) && !hasDarkSvgBackground(svg)
+                      ? 'true'
+                      : 'false'
+                  }
                   dangerouslySetInnerHTML={{ __html: svg }}
                 />
               </div>

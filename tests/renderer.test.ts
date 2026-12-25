@@ -44,5 +44,6 @@ describe('PlantUmlRenderer', () => {
     })
     expect(res.ok).toBe(false)
     expect(res.error).toBeTruthy()
+    expect(res.errorLine).toBeGreaterThan(0)
   })
 })
